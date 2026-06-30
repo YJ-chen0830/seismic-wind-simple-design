@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>風力/地震力快速估算 | Wind &amp; Seismic Quick Estimate</title>
+<style>
+  :root{ --navy:#0b1f3a; --navy2:#13284a; --gold:#c9a14a; --gold2:#e0bf6e; --bg:#f5f3ee; --ink:#1c2530; --line:#d8d2c2; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Noto Sans TC","Segoe UI",sans-serif; background:var(--bg); color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#f5f3ee; padding:28px 32px;}
+  header h1{margin:0; font-size:22px;}
+  header span{color:var(--gold2); font-size:13px; display:block; margin-top:4px;}
+  main{max-width:1100px; margin:0 auto; padding:28px 20px 60px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  @media (max-width:860px){.grid{grid-template-columns:1fr;}}
+  .card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .card h2{font-size:15px; margin:0 0 14px; color:var(--navy); border-bottom:2px solid var(--gold); padding-bottom:8px;}
+  label{display:block; font-size:12.5px; color:#555; margin:10px 0 4px;}
+  input,select{width:100%; padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px; background:#fafaf8;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  button{margin-top:16px; width:100%; padding:11px; border:none; border-radius:7px; background:var(--navy); color:#fff; font-size:15px; font-weight:600; cursor:pointer;}
+  button:hover{background:var(--navy2);}
+  .result table{width:100%; border-collapse:collapse; margin-top:8px;}
+  td{padding:5px 4px; border-bottom:1px solid #eee; font-size:13.5px;}
+  td:last-child{text-align:right; font-weight:600;}
+  .note{font-size:12px; color:#888; margin-top:12px; line-height:1.7;}
+  h3.sub{font-size:13px; color:var(--navy); margin:14px 0 4px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>風力 / 地震力快速估算 (Wind &amp; Seismic Quick Estimate)</h1>
+  <span>依台灣建築物耐震/耐風設計規範簡化公式 · 初步設計用，正式設計需專業工程師複核</span>
+</header>
+
+<main>
+<div class="grid">
+
+  <div class="card">
+    <h2>地震力 Seismic Base Shear</h2>
+
+    <label>建築總重 W (kN)</label>
+    <input id="W" type="number" value="50000">
+
+    <label>設計地震力參數 SDS (短週期反應譜加速度係數，依地盤微分區查得)</label>
+    <input id="SDS" type="number" value="0.6" step="0.01">
+
+    <div class="row2">
+      <div>
+        <label>反應修正係數 R (依結構系統，RC抗彎矩構架≈8，鋼構抗彎矩≈8，剪力牆≈5)</label>
+        <input id="R" type="number" value="4.8" step="0.1">
+      </div>
+      <div>
+        <label>重要係數 I</label>
+        <input id="I" type="number" value="1.0" step="0.1">
+      </div>
+    </div>
+
+    <button onclick="calcSeismic()">計算地震力</button>
+    <div class="result" id="seisResult"></div>
+    <div class="note">
+      簡化公式：Cs = (SDS·I)/R（不含週期 T 折減上限/下限檢核），V = Cs·W。
+      依「建築物耐震設計規範及解說」概念簡化，僅供初步配置用，正式設計需用完整反應譜及週期分析，並由專業工程師依現行規範複核。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>風力 Wind Load</h2>
+
+    <label>基本設計風速 V10 (m/s, 依規範地區圖)</label>
+    <input id="V10" type="number" value="42">
+
+    <div class="row2">
+      <div>
+        <label>地況類別</label>
+        <select id="terrain">
+          <option value="A">A類 (大城市中心)</option>
+          <option value="B" selected>B類 (市郊/小鎮)</option>
+          <option value="C">C類 (開闊平地/海岸)</option>
+        </select>
+      </div>
+      <div>
+        <label>建築高度 H (m)</label>
+        <input id="H" type="number" value="30">
+      </div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label>風力係數 Cf (依外形, 一般矩形建築≈1.3)</label>
+        <input id="Cf" type="number" value="1.3" step="0.1">
+      </div>
+      <div>
+        <label>受風面積 A (m², 該樓層迎風面積)</label>
+        <input id="A" type="number" value="200">
+      </div>
+    </div>
+
+    <button onclick="calcWind()">計算風力</button>
+    <div class="result" id="windResult"></div>
+    <div class="note">
+      簡化公式：設計風速 Vz = V10 × (z/10)^α（地況冪次律，A類α≈0.38, B類α≈0.25, C類α≈0.15，取 z=H）；
+      速度壓 q = 0.5×ρ×Vz²（ρ=1.25 kg/m³）；風力 F = q×Cf×A。
+      未含風洞修正、地形加速、陣風反應因子等項目，依「建築物耐風設計規範及解說」概念簡化，正式設計需完整套用規範並由專業工程師複核。
+    </div>
+  </div>
+
+</div>
+</main>
+
+<script>
+function calcSeismic(){
+  const W = parseFloat(document.getElementById('W').value);
+  const SDS = parseFloat(document.getElementById('SDS').value);
+  const R = parseFloat(document.getElementById('R').value);
+  const I = parseFloat(document.getElementById('I').value);
+
+  const Cs = (SDS*I)/R;
+  const V = Cs*W;
+
+  document.getElementById('seisResult').innerHTML = `
+    <table>
+      <tr><td>地震力係數 Cs</td><td>${Cs.toFixed(4)}</td></tr>
+      <tr><td>設計基底剪力 V</td><td>${V.toFixed(1)} kN</td></tr>
+      <tr><td>V / W</td><td>${(Cs*100).toFixed(2)} %</td></tr>
+    </table>
+  `;
+}
+
+function calcWind(){
+  const V10 = parseFloat(document.getElementById('V10').value);
+  const terrain = document.getElementById('terrain').value;
+  const H = parseFloat(document.getElementById('H').value);
+  const Cf = parseFloat(document.getElementById('Cf').value);
+  const A = parseFloat(document.getElementById('A').value);
+
+  const alphaMap = {A:0.38, B:0.25, C:0.15};
+  const alpha = alphaMap[terrain];
+  const z = Math.max(H, 10);
+  const Vz = V10 * Math.pow(z/10, alpha);
+  const rho = 1.25;
+  const q = 0.5*rho*Vz*Vz; // Pa = N/m^2
+  const F = q*Cf*A/1000; // kN
+
+  document.getElementById('windResult').innerHTML = `
+    <table>
+      <tr><td>地況冪次律係數 α</td><td>${alpha}</td></tr>
+      <tr><td>設計高度風速 Vz</td><td>${Vz.toFixed(2)} m/s</td></tr>
+      <tr><td>速度壓 q</td><td>${q.toFixed(1)} Pa (N/m²)</td></tr>
+      <tr><td>設計風力 F</td><td>${F.toFixed(1)} kN</td></tr>
+    </table>
+  `;
+}
+
+window.onload = ()=>{ calcSeismic(); calcWind(); };
+</script>
+</body>
+</html>
