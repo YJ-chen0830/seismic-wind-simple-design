@@ -48,17 +48,26 @@
 
     <div class="row2">
       <div>
-        <label>反應修正係數 R (依結構系統，RC抗彎矩構架≈8，鋼構抗彎矩≈8，剪力牆≈5)</label>
-        <input id="R" type="number" value="4.8" step="0.1">
+              <label>用途係數 I（一般建築1.0，第一類/第二類設施依規範取1.25/1.5）</label>
+        <input id="I" type="number" value="1.0" step="0.05">
       </div>
       <div>
         <label>重要係數 I</label>
         <input id="I" type="number" value="1.0" step="0.1">
       </div>
     </div>
+    
+   <label>結構系統韌性容量 Fu（RC/鋼構抗彎矩構架常見約4~4.8，依規範表查取）</label>
+    <input id="Fu" type="number" value="4.8" step="0.1">
 
-    <button onclick="calcSeismic()">計算地震力</button>
-    <div class="result" id="seisResult"></div>
+       依「建築物耐震設計規範與解說」Eq.(2-1) 設計地震簡化式：
+      Cs = (I × SaD) / (1.4 × αy × Fu)，V = Cs × W。
+      此簡化式適用於基本振動週期 T1 落在反應譜等加速度平台段（T0D ≦ T1 ≦ TD）的情形；
+      若 T1 超出平台段，規範另有週期相關折減項（Eq.2-13a/b/c），未納入此簡化工具，
+      正式設計請依規範完整反應譜並由專業工程師複核。
+    </div>
+  </div>
+  
     <div class="note">
       簡化公式：Cs = (SDS·I)/R（不含週期 T 折減上限/下限檢核），V = Cs·W。
       依「建築物耐震設計規範及解說」概念簡化，僅供初步配置用，正式設計需用完整反應譜及週期分析，並由專業工程師依現行規範複核。
@@ -112,11 +121,12 @@
 <script>
 function calcSeismic(){
   const W = parseFloat(document.getElementById('W').value);
-  const SDS = parseFloat(document.getElementById('SDS').value);
-  const R = parseFloat(document.getElementById('R').value);
+    const SaD = parseFloat(document.getElementById('SDS').value);
   const I = parseFloat(document.getElementById('I').value);
+  const alphaY = parseFloat(document.getElementById('alphaY').value);
+  const Fu = parseFloat(document.getElementById('Fu').value);
 
-  const Cs = (SDS*I)/R;
+   const Cs = (I*SaD)/(1.4*alphaY*Fu);
   const V = Cs*W;
 
   document.getElementById('seisResult').innerHTML = `
