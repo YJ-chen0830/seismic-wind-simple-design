@@ -27,10 +27,11 @@
   .note{font-size:12px; color:#888; margin-top:12px; line-height:1.7;}
   h3.sub{font-size:13px; color:var(--navy); margin:14px 0 4px;}
 </style>
-<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=1" defer></script>
+<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=3" defer></script>
 </head>
 <body data-tool="sw">
 <header>
+  <a href="https://yj-chen0830.github.io/engineering-hub/" style="color:var(--gold2);font-size:12.5px;text-decoration:none;display:inline-block;margin-bottom:8px;">← 返回工程計算中心</a>
   <h1>風力 / 地震力快速估算 (Wind &amp; Seismic Quick Estimate)</h1>
   <span>依台灣建築物耐震/耐風設計規範簡化公式 · 初步設計用，正式設計需專業工程師複核</span>
 </header>
@@ -163,7 +164,7 @@ function calcWind(){
 
 window.onload = ()=>{ calcSeismic(); calcWind(); };
 </script>
-<div class="no-print" style="max-width:1100px;margin:10px auto 40px;padding:0 20px;"><button type="button" onclick="jrhPrint('地震風力簡易評估計算書')" style="width:100%;padding:13px;border:none;border-radius:8px;background:#c9a14a;color:#0b1f3a;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">📄 產出計算書 PDF</button></div>
+<div class="no-print" style="max-width:1100px;margin:10px auto 40px;padding:0 20px;"><button type="button" onclick="JRH.checkEmail(function(){jrhPrint('地震風力簡易評估計算書');})" style="width:100%;padding:13px;border:none;border-radius:8px;background:#c9a14a;color:#0b1f3a;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">📄 產出計算書 PDF</button></div>
 <style>@media print{.no-print{display:none!important}}</style>
 </body>
 </html>
