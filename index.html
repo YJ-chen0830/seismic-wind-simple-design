@@ -26,6 +26,23 @@
   td:last-child{text-align:right; font-weight:600;}
   .note{font-size:12px; color:#888; margin-top:12px; line-height:1.7;}
   h3.sub{font-size:13px; color:var(--navy); margin:14px 0 4px;}
+  details.proc{margin-top:16px;border:1px solid var(--line);border-radius:8px;background:#fafaf8;overflow:hidden;}
+  details.proc summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13px;color:var(--navy);user-select:none;list-style:none;display:flex;align-items:center;gap:6px;}
+  details.proc summary::before{content:"▶";font-size:10px;transition:transform .2s;}
+  details[open].proc summary::before{transform:rotate(90deg);}
+  details.proc pre{margin:0;padding:12px 16px 16px;font-family:"Courier New",monospace;font-size:11.5px;line-height:1.9;white-space:pre-wrap;color:#2c3e50;border-top:1px solid var(--line);}
+  @media print{
+    header,.no-print{display:none!important;}
+    body{background:#fff;margin:0;font-size:9pt;line-height:1.5;color:#111;}
+    main{padding:0;max-width:100%!important;}
+    .grid{grid-template-columns:1fr!important;gap:10pt!important;}
+    .card{box-shadow:none!important;border:1px solid #ccc!important;border-radius:4pt!important;padding:10pt 12pt!important;break-inside:avoid;}
+    details.proc{display:block!important;margin-top:10pt!important;border:1pt solid #0b1f3a!important;border-radius:4pt!important;break-inside:avoid;background:#f9f9f6!important;}
+    details.proc>summary{display:none!important;}
+    details.proc::before{content:"📋  計算過程（供第三方檢核）";display:block;font-weight:700;font-size:8pt;color:#0b1f3a;padding:6pt 10pt 4pt;border-bottom:1px solid #ccc;letter-spacing:.04em;}
+    details.proc>pre{font-size:7pt!important;line-height:1.65!important;white-space:pre-wrap!important;padding:6pt 10pt 10pt!important;color:#1a1a1a!important;font-family:"Courier New",monospace!important;}
+    @page{margin:15mm 12mm;size:A4;}
+  }
 </style>
 <script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=3" defer></script>
 </head>
@@ -64,6 +81,10 @@
 
     <button onclick="calcSeismic()">計算地震力</button>
     <div class="result" id="seisResult"></div>
+    <details class="proc" id="seisProc" style="display:none">
+      <summary>📋 計算過程（供第三方檢核）</summary>
+      <pre id="seisProc-text"></pre>
+    </details>
     <div class="note">
       依「建築物耐震設計規範與解說」Eq.(2-1) 設計地震簡化式：
       Cs = (I × SaD) / (1.4 × αy × Fu)，V = Cs × W。
@@ -107,6 +128,10 @@
 
     <button onclick="calcWind()">計算風力</button>
     <div class="result" id="windResult"></div>
+    <details class="proc" id="windProc" style="display:none">
+      <summary>📋 計算過程（供第三方檢核）</summary>
+      <pre id="windProc-text"></pre>
+    </details>
     <div class="note">
       簡化公式：設計風速 Vz = V10 × (z/10)^α（地況冪次律，A類α≈0.38, B類α≈0.25, C類α≈0.15，取 z=H）；
       速度壓 q = 0.5×ρ×Vz²（ρ=1.25 kg/m³）；風力 F = q×Cf×A。
@@ -135,6 +160,25 @@ function calcSeismic(){
       <tr><td>V / W</td><td>${(Cs*100).toFixed(2)} %</td></tr>
     </table>
   `;
+  document.getElementById('seisProc-text').textContent =
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n'+
+    '  設計地震力計算過程（建築物耐震設計規範 Eq.2-1 簡化式）\n'+
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n'+
+    '【輸入】\n'+
+    '  W = '+W+' kN（建築總重）\n'+
+    '  SaD = '+SaD+'（工址設計地震短週期譜加速度係數，已乘 Fa）\n'+
+    '  I = '+I+'（用途係數）　αy = '+alphaY+'（強度折減系數）　Fu = '+Fu+'（韌性容量）\n\n'+
+    '【一】地震力係數 Cs\n'+
+    '  Cs = (I×SaD) / (1.4×αy×Fu)\n'+
+    '     = ('+I+'×'+SaD+') / (1.4×'+alphaY+'×'+Fu+')\n'+
+    '     = '+(I*SaD).toFixed(4)+' / '+(1.4*alphaY*Fu).toFixed(4)+'\n'+
+    '     = '+Cs.toFixed(4)+'\n\n'+
+    '【二】設計基底剪力 V\n'+
+    '  V = Cs × W = '+Cs.toFixed(4)+' × '+W+' = '+V.toFixed(1)+' kN\n\n'+
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n'+
+    '  適用於 T1 落在反應譜等加速度平台段；超出平台段需依規範週期折減項複核。\n'+
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+  document.getElementById('seisProc').style.display = '';
 }
 
 function calcWind(){
@@ -160,6 +204,28 @@ function calcWind(){
       <tr><td>設計風力 F</td><td>${F.toFixed(1)} kN</td></tr>
     </table>
   `;
+  document.getElementById('windProc-text').textContent =
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n'+
+    '  設計風力計算過程（地況冪次律簡化式）\n'+
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n'+
+    '【輸入】\n'+
+    '  V10 = '+V10+' m/s（基本設計風速）　地況 = '+terrain+' 類（α='+alpha+'）\n'+
+    '  H = '+H+' m　Cf = '+Cf+'（風力係數）　A = '+A+' m²（受風面積）\n\n'+
+    '【一】設計高度風速 Vz\n'+
+    '  z = max(H, 10) = max('+H+', 10) = '+z+' m\n'+
+    '  Vz = V10 × (z/10)^α = '+V10+' × ('+z+'/10)^'+alpha+'\n'+
+    '     = '+V10+' × '+Math.pow(z/10, alpha).toFixed(4)+'\n'+
+    '     = '+Vz.toFixed(2)+' m/s\n\n'+
+    '【二】速度壓 q\n'+
+    '  q = 0.5 × ρ × Vz² = 0.5 × '+rho+' × '+Vz.toFixed(2)+'²\n'+
+    '     = 0.5 × '+rho+' × '+(Vz*Vz).toFixed(2)+'\n'+
+    '     = '+q.toFixed(1)+' Pa (N/m²)\n\n'+
+    '【三】設計風力 F\n'+
+    '  F = q × Cf × A / 1000 = '+q.toFixed(1)+' × '+Cf+' × '+A+' / 1000 = '+F.toFixed(1)+' kN\n\n'+
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n'+
+    '  未含風洞修正、地形加速、陣風反應因子，正式設計需依規範完整套用並由專業工程師複核。\n'+
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+  document.getElementById('windProc').style.display = '';
 }
 
 window.onload = ()=>{ calcSeismic(); calcWind(); };
