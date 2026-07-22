@@ -144,7 +144,7 @@
       <pre id="windProc-text"></pre>
     </details>
     <div class="note">
-      簡化公式：設計風速 Vz = V10 × (z/10)^α（地況冪次律，A類α≈0.38, B類α≈0.25, C類α≈0.15，取 z=H）；
+      簡化公式：設計風速 Vz = V10 × (z/10)^α（地況冪次律，依建築物耐風設計規範與解說§2.3，A類α=0.32, B類α=0.25, C類α=0.15，取 z=H）；
       速度壓 q = 0.5×ρ×Vz²（ρ=1.25 kg/m³）；風力 F = q×Cf×A。
       未含風洞修正、地形加速、陣風反應因子等項目，依「建築物耐風設計規範及解說」概念簡化，正式設計需完整套用規範並由專業工程師複核。
     </div>
@@ -199,7 +199,7 @@ function calcWind(){
   const Cf = parseFloat(document.getElementById('Cf').value);
   const A = parseFloat(document.getElementById('A').value);
 
-  const alphaMap = {A:0.38, B:0.25, C:0.15};
+  const alphaMap = {A:0.32, B:0.25, C:0.15};
   const alpha = alphaMap[terrain];
   const z = Math.max(H, 10);
   const Vz = V10 * Math.pow(z/10, alpha);
